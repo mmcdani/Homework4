@@ -2,20 +2,39 @@
 title: "Conceptual Questions"
 format: html
 toc: TRUE
+execute: 
+  warning: false
+  message: false
 editor_options: 
-  chunk_output_type: inline
+  chunk_output_type: console
 ---
 
-
- 1. If your working directory is myfolder/homework/, what relative path would you specify to get the file
- located at myfolder/MyData.csv?
+ 1. If your working directory is myfolder/homework/, what relative path would you specify to get the filelocated at myfolder/MyData.csv?
+ > myfolder/
  
  2. What are the major benefits of using R projects?
+ > Some major benefits of using R projects is that it makes it easy to collaborate with other and it saves changes so you can go back to a previous version. 
  
  3. What is git and what is github?
+ > Git is a version control software. Github is an online hosting service for Git-based projects.
  
  4. What are the two main differences between a tibble and a data.frame?
+ > Two main differences between tibble and data.frame are the default print() method for a tibble is not the same as a data frame. It is more refined and does not clog up output space. Another difference is that tibble forces you to correct problems along the way whhich typically leads to a cleaner more expressive code.
  
  5. Rewrite the following nested function call using BaseR’s chaining operator:
  arrange(filter(select(as_tibble(iris), starts_with("Petal"), Species), Petal.Length <
  1.55), Species)
+ > as_tibble(iris) |>
+  select(starts_with("Petal"), Species) |>
+  filter(Petal.Length < 1.55) |>
+  arrange(Species)
+
+checking code 
+```{r}
+library(dplyr)
+as_tibble(iris) |>
+  select(starts_with("Petal"), Species) |>
+  filter(Petal.Length < 1.55) |>
+  arrange(Species)
+```
+

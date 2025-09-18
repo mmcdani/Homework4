@@ -2,9 +2,68 @@
 title: "Reading Delimited Data"
 format: html
 toc: TRUE
+execute: 
+  warning: false
+  message: false
 editor_options: 
-  chunk_output_type: inline
+  chunk_output_type: console
 ---
 
+## Glass Data 
+load library
+```{r}
+library(dplyr)
+library(readr)
+```
 
-Answers go here!
+load data set into R from the URL
+```{r}
+glass <- read_csv("https://www4.stat.ncsu.edu/online/datasets/glass.data",
+                  col_names = c("ID", "RI", "Na", "Mg", "Al", "Si", "K", "Ca", "Ba", "Fe", "type_of_glass"))
+glass
+```
+
+Start a chain that would overwrite the Type_of_glass variable using mutate(). Create a character string version (that is, replace 1 with “building_windows_float_processed”, 2 with  “building_win...”,etc.)
+```{r}
+glass_filtered <- glass %>%
+  mutate(type_of_glass = case_when(
+    type_of_glass == 1 ~ "building_windows_float_processed",
+    type_of_glass == 2 ~ "bulding_win",
+    type_of_glass == 3 ~ "vehicle_windows_float_processed",
+    type_of_glass == 4 ~ "vehicle_windows_non_float_processed",
+    type_of_glass == 5 ~ "containers",
+    type_of_glass == 6 ~ "tableware",
+    type_of_glass == 7 ~ "headlamps"
+    )) %>%
+  filter(
+    Fe < 0.2,
+    type_of_glass %in% c("tableware", "headlamps")
+  )
+glass_filtered
+```
+
+
+## Yeast Data 
+```{r}
+yeast <- read_fwf("https://www4.stat.ncsu.edu/online/datasets/yeast.data",
+         fwf_widths(c(13, 5, 5, 5, 5, 5, 5, 5, 5, 3),
+                      c("seq_name", "mcg", "gvh", "alm", "mit", "erl", "pox", "vac", "nuc", "class")))
+```
+
+starting a chain that removes seq_name and nuc columns
+```{r}
+summary_stats <- yeast |>
+  select(mcg:vac, class) |>
+  group_by(class) |>
+  summarise(
+    across(
+      .cols = mcg:vac,
+      .fns = list(mean = mean, median = median),
+      .names = "{.col}_{.fn}"
+    ),
+    .groups = "drop"
+  )
+summary_stats
+```
+
+

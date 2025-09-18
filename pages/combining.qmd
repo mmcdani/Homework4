@@ -2,8 +2,76 @@
 title: "Combining Excel and Delimited Data"
 format: html
 toc: TRUE
+execute: 
+  warning: false
+  message: false
 editor_options: 
-  chunk_output_type: inline
+  chunk_output_type: console
 ---
 
-Answers go here!
+## Wine Data
+
+load packages and load wine data 
+```{r}
+library(readxl) 
+library(dplyr)
+library(readr)
+white_wine <- read_excel("C:\\Users\\monic\\OneDrive\\Documents\\repos\\Homework4\\white-wine.xlsx", sheet = 1)
+white_wine
+```
+
+
+load second sheet of the excel data file
+```{r}
+variables_sheet <- read_excel("C:\\Users\\monic\\OneDrive\\Documents\\repos\\Homework4\\white-wine.xlsx",
+                              sheet = 2)
+variables_sheet
+```
+
+overwrite the current column names with white wine tibble 
+```{r}
+colnames(white_wine) <- variables_sheet[[1]]
+```
+
+add a column to this data set to indicate the wines are white. 
+```{r}
+white_wine <- white_wine |>
+  mutate(type = "white")
+```
+
+Import red wine data and repeat previous steps
+```{r}
+red_wine <- read_delim("https://www4.stat.ncsu.edu/~online/datasets/red-wine.csv",
+                       delim = ";", show_col_types = FALSE)
+```
+
+overwrite current column names with red wine tibble
+```{r}
+colnames(red_wine) <- variables_sheet[[1]]
+```
+
+add a column to this data set to indicate the wines are red
+```{r}
+red_wine <- red_wine |>
+  mutate(type = "red")
+```
+
+combine the two data sets into one data set. They both have the exact same column names 
+```{r}
+wine <- dplyr::bind_rows(white_wine, red_wine)
+```
+
+start a new combined data object to filter the data to look at high quality wines (quality > 6.5 and wines that have reasonable alcohol value (alcohol < 132)
+```{r}
+wine_neat <- wine |>
+  filter(quality > 6.5, alcohol <132) |>
+  arrange(desc(quality)) |> #highest to lowest quality
+  select(contains("acid"), alcohol, type, quality) |> #variables that contain acid, the alcohol variable, the type variable, and the quality variable
+  mutate(
+    mean_alcohol = mean(alcohol, na.rm = TRUE), #add mean of alcohol variable 
+    sd_alcohol = sd(alcohol, na.rm = TRUE)
+    ) |> #add standard deviation of alcohol variable 
+  ungroup()
+wine_neat
+```
+
